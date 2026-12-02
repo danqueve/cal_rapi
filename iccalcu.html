@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Calculadora Imperio</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', sans-serif;
+            background: #F2F2F7;
+            color: #1C1C1E;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .app {
+            max-width: 420px;
+            margin: 0 auto;
+            padding: 0 16px 40px;
+            min-height: 100dvh;
+        }
+
+        /* Large Title */
+        .header {
+            padding: 56px 0 12px;
+        }
+
+        .header h1 {
+            font-size: 34px;
+            font-weight: 700;
+            letter-spacing: 0.37px;
+            line-height: 1.12;
+            color: #1C1C1E;
+        }
+
+        .header p {
+            font-size: 15px;
+            color: #8E8E93;
+            margin-top: 4px;
+            letter-spacing: -0.24px;
+        }
+
+        /* Segmented Control (tabs) */
+        .segmented {
+            display: flex;
+            background: rgba(118, 118, 128, 0.12);
+            border-radius: 8.91px;
+            padding: 2px;
+            margin-bottom: 24px;
+        }
+
+        .seg-btn {
+            flex: 1;
+            padding: 7px 12px;
+            border: none;
+            border-radius: 6.93px;
+            background: transparent;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1C1C1E;
+            letter-spacing: -0.08px;
+            cursor: pointer;
+            transition: background 0.2s, box-shadow 0.2s;
+            position: relative;
+            z-index: 1;
+        }
+
+        .seg-btn.active {
+            background: #FFFFFF;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04);
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* Section labels */
+        .section-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding: 0 16px 6px;
+        }
+
+        .section-label span {
+            font-size: 13px;
+            color: #8E8E93;
+            text-transform: uppercase;
+            letter-spacing: -0.08px;
+        }
+
+        .btn-delete {
+            background: none;
+            border: none;
+            color: #FF3B30;
+            font-size: 15px;
+            font-family: inherit;
+            letter-spacing: -0.24px;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        /* Grouped cards */
+        .card {
+            background: #FFFFFF;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .card-row {
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            min-height: 44px;
+        }
+
+        .card-sep {
+            height: 0.33px;
+            background: #C6C6C8;
+            margin-left: 16px;
+        }
+
+        .card-row label {
+            font-size: 17px;
+            color: #1C1C1E;
+            letter-spacing: -0.41px;
+            flex-shrink: 0;
+            width: 120px;
+        }
+
+        .card-row input {
+            border: none;
+            background: none;
+            text-align: right;
+            font-size: 17px;
+            color: #3A3A3C;
+            font-family: inherit;
+            letter-spacing: -0.41px;
+            font-variant-numeric: tabular-nums;
+            padding: 0;
+            flex: 1;
+            min-width: 0;
+            outline: none;
+        }
+
+        .card-row input::placeholder {
+            color: #C7C7CC;
+        }
+
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        /* Result rows */
+        .result-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            min-height: 44px;
+        }
+
+        .result-row .lbl {
+            font-size: 15px;
+            color: #8E8E93;
+            letter-spacing: -0.24px;
+        }
+
+        .result-row .val {
+            font-size: 15px;
+            color: #8E8E93;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.24px;
+        }
+
+        .result-row.total .lbl {
+            font-size: 17px;
+            font-weight: 600;
+            color: #1C1C1E;
+            letter-spacing: -0.41px;
+        }
+
+        .result-row.total .val {
+            font-size: 17px;
+            font-weight: 600;
+            color: #C04B25;
+            letter-spacing: -0.41px;
+        }
+
+        /* Add button */
+        .btn-add {
+            width: 100%;
+            min-height: 44px;
+            background: #FFFFFF;
+            border: none;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 17px;
+            color: #C04B25;
+            letter-spacing: -0.41px;
+            cursor: pointer;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.15s;
+        }
+
+        .btn-add:disabled {
+            color: #AEAEB2;
+            cursor: default;
+            opacity: 0.5;
+        }
+
+        .btn-add:active:not(:disabled) {
+            opacity: 0.6;
+        }
+
+        /* Summary total */
+        .summary-total {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            min-height: 52px;
+        }
+
+        .summary-total .lbl {
+            font-size: 17px;
+            color: #1C1C1E;
+            letter-spacing: -0.41px;
+        }
+
+        .summary-total .val {
+            font-size: 22px;
+            font-weight: 700;
+            color: #C04B25;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.35px;
+        }
+
+        /* Stepper */
+        .stepper-row {
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            min-height: 44px;
+        }
+
+        .stepper-row label {
+            font-size: 17px;
+            color: #1C1C1E;
+            letter-spacing: -0.41px;
+            flex: 1;
+        }
+
+        .stepper {
+            display: flex;
+            align-items: center;
+            background: #F2F2F7;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .stepper button {
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: #E5E5EA;
+            color: #1C1C1E;
+            font-size: 20px;
+            font-weight: 300;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: inherit;
+            padding: 0;
+            line-height: 1;
+            transition: background 0.1s;
+        }
+
+        .stepper button:active {
+            background: #D1D1D6;
+        }
+
+        .stepper .stepper-val {
+            width: 48px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            font-weight: 600;
+            color: #1C1C1E;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.41px;
+            background: #F2F2F7;
+        }
+
+        /* Monthly result banner */
+        .monthly-banner {
+            background: #C04B25;
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .monthly-banner .info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .monthly-banner .info .label {
+            font-size: 13px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: -0.08px;
+        }
+
+        .monthly-banner .info .amount {
+            font-size: 28px;
+            font-weight: 700;
+            color: #FFFFFF;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.36px;
+            line-height: 1.15;
+        }
+
+        .monthly-banner .icon-circle {
+            width: 44px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* Contado banner (blue) */
+        .contado-banner {
+            background: #2D6A9F;
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .contado-banner .info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .contado-banner .info .label {
+            font-size: 13px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: -0.08px;
+        }
+
+        .contado-banner .info .amount {
+            font-size: 28px;
+            font-weight: 700;
+            color: #FFFFFF;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.36px;
+            line-height: 1.15;
+        }
+
+        .contado-banner .icon-circle {
+            width: 44px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* Rapicompra banner (orange): mismo formato que contado */
+        .contado-banner.rapicompra {
+            background: #E07A00;
+            margin-bottom: 24px;
+        }
+
+        /* Ahorro banner (green) */
+        .ahorro-banner {
+            background: #34C759;
+            border-radius: 10px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .ahorro-banner .info .label {
+            font-size: 13px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: -0.08px;
+        }
+
+        .ahorro-banner .info .amount {
+            font-size: 22px;
+            font-weight: 700;
+            color: #FFFFFF;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.35px;
+            line-height: 1.2;
+        }
+
+        /* Formula hint */
+        .formula-card {
+            background: #FFFFFF;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 24px;
+        }
+
+        .formula-card .formula-title {
+            font-size: 13px;
+            color: #8E8E93;
+            text-transform: uppercase;
+            letter-spacing: -0.08px;
+            margin-bottom: 8px;
+        }
+
+        .formula-card .formula-line {
+            font-size: 15px;
+            color: #3A3A3C;
+            letter-spacing: -0.24px;
+            line-height: 1.6;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .formula-card .formula-line code {
+            background: #F2F2F7;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'SF Mono', 'Menlo', monospace;
+            font-size: 13px;
+            color: #1C1C1E;
+        }
+
+        /* Tarjeta banner (purple) */
+        .tarjeta-banner {
+            background: #AF52DE;
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .tarjeta-banner .info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .tarjeta-banner .info .label {
+            font-size: 13px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: -0.08px;
+        }
+
+        .tarjeta-banner .info .amount {
+            font-size: 28px;
+            font-weight: 700;
+            color: #FFFFFF;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.36px;
+            line-height: 1.15;
+        }
+
+        .tarjeta-banner .icon-circle {
+            width: 44px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .result-row.total-purple .val {
+            color: #AF52DE;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            font-size: 13px;
+            color: #AEAEB2;
+            line-height: 1.5;
+            letter-spacing: -0.08px;
+        }
+
+        @media (max-width: 420px) {
+            .app {
+                padding: 0 16px 32px;
+            }
+
+            .header {
+                padding-top: 48px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app">
+        <div class="header">
+            <h1>Calculadora</h1>
+            <p>Imperio Comercial</p>
+        </div>
+
+        <!-- Segmented Control -->
+        <div class="segmented">
+            <button class="seg-btn active" onclick="switchTab('cuotas')" id="seg-cuotas">Mensual</button>
+            <button class="seg-btn" onclick="switchTab('contado')" id="seg-contado">Contado</button>
+            <button class="seg-btn" onclick="switchTab('tarjeta')" id="seg-tarjeta">Tarjeta</button>
+        </div>
+
+        <!-- TAB 1: Cuotas Semanales -->
+        <div class="tab-panel active" id="panel-cuotas">
+            <div id="articles"></div>
+
+            <button class="btn-add" id="btnAdd" onclick="addArticle()">Agregar artículo</button>
+
+            <div class="section-label">
+                <span>Resumen</span>
+            </div>
+
+            <div class="card" style="margin-bottom: 12px">
+                <div class="summary-total">
+                    <span class="lbl">Monto total</span>
+                    <span class="val" id="totalFinal">$ 0</span>
+                </div>
+                <div class="card-sep"></div>
+                <div class="stepper-row">
+                    <label>Cuotas mensuales</label>
+                    <div class="stepper">
+                        <button onclick="changeCuotas(-1)" aria-label="Menos cuotas">−</button>
+                        <div class="stepper-val" id="cuotasDisplay">10</div>
+                        <button onclick="changeCuotas(1)" aria-label="Más cuotas">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="monthly-banner">
+                <div class="info">
+                    <span class="label">Cuota mensual</span>
+                    <span class="amount" id="cuotaMensual">$ 0</span>
+                </div>
+                <div class="icon-circle">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="1" x2="12" y2="23" />
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                    </svg>
+                </div>
+            </div>
+
+
+        </div>
+
+        <!-- TAB 2: Costo y Contado -->
+        <div class="tab-panel" id="panel-contado">
+            <div id="ct-articles"></div>
+
+            <button class="btn-add" id="ct-btnAdd" onclick="addContadoArticle()">Agregar artículo</button>
+
+            <div class="section-label">
+                <span>Resumen</span>
+            </div>
+
+            <div class="card" style="margin-bottom: 12px">
+                <div class="summary-total">
+                    <span class="lbl">Total financiado</span>
+                    <span class="val" id="ct-total-financiado">$ 0</span>
+                </div>
+            </div>
+
+            <div class="contado-banner">
+                <div class="info">
+                    <span class="label">Precio de contado</span>
+                    <span class="amount" id="ct-contado-big">$ 0</span>
+                </div>
+                <div class="icon-circle">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 12 20 22 4 22 4 12" />
+                        <rect x="2" y="7" width="20" height="5" />
+                        <line x1="12" y1="22" x2="12" y2="7" />
+                        <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
+                        <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
+                    </svg>
+                </div>
+            </div>
+
+            <div class="contado-banner rapicompra">
+                <div class="info">
+                    <span class="label">Rapicompra</span>
+                    <span class="amount" id="ct-rapicompra">$ 0</span>
+                </div>
+                <div class="icon-circle">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                    </svg>
+                </div>
+            </div>
+
+
+        </div>
+
+        <!-- TAB 3: Tarjeta de Crédito -->
+        <div class="tab-panel" id="panel-tarjeta">
+            <div class="section-label">
+                <span>Comisión de tarjeta</span>
+            </div>
+
+            <div class="card">
+                <div class="card-row">
+                    <label>Comisión %</label>
+                    <input type="number" id="tc-comision" placeholder="8" value="8" step="0.01" oninput="recalcTarjeta()">
+                </div>
+            </div>
+
+            <div class="section-label">
+                <span>¿Cuánto querés recibir?</span>
+            </div>
+
+            <div class="card">
+                <div class="card-row">
+                    <label>Quiero recibir</label>
+                    <input type="number" id="tc-deseado" placeholder="65000" oninput="recalcTarjeta()">
+                </div>
+                <div class="card-sep"></div>
+                <div class="result-row total total-purple">
+                    <span class="lbl">Tenés que cobrar</span>
+                    <span class="val" id="tc-cobrar">$ 0</span>
+                </div>
+            </div>
+
+            <div class="tarjeta-banner">
+                <div class="info">
+                    <span class="label">Cobrar con tarjeta</span>
+                    <span class="amount" id="tc-cobrar-big">$ 0</span>
+                </div>
+                <div class="icon-circle">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
+                        <line x1="1" y1="10" x2="23" y2="10" />
+                    </svg>
+                </div>
+            </div>
+
+            <div class="formula-card">
+                <div class="formula-title">Fórmula</div>
+                <div class="formula-line"><code>Cobrar = Deseado ÷ (1 − Comisión%/100)</code></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const MAX = 5;
+        let articleCount = 0;
+        let cuotasMensuales = 10;
+
+        function fmt(n) {
+            return '$ ' + Math.round(n).toLocaleString('es-AR');
+        }
+
+        // === Tab switching ===
+        function switchTab(tab) {
+            document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.getElementById('seg-' + tab).classList.add('active');
+            document.getElementById('panel-' + tab).classList.add('active');
+        }
+
+        // === TAB 1: Cuotas Semanales ===
+        function addArticle() {
+            if (articleCount >= MAX) return;
+            articleCount++;
+            const idx = articleCount;
+
+            const wrapper = document.createElement('div');
+            wrapper.id = 'article-' + idx;
+
+            wrapper.innerHTML = `
+      <div class="section-label">
+        <span>Artículo ${idx}</span>
+        <button class="btn-delete" onclick="removeArticle(${idx})">Eliminar</button>
+      </div>
+      <div class="card">
+        <div class="card-row">
+          <label>Nombre</label>
+          <input type="text" placeholder="Ej: Heladera" id="nombre-${idx}">
+        </div>
+        <div class="card-sep"></div>
+        <div class="card-row">
+          <label>Semanas</label>
+          <input type="number" placeholder="24" id="semanas-${idx}" oninput="recalcAll()">
+        </div>
+        <div class="card-sep"></div>
+        <div class="card-row">
+          <label>Cuota sem.</label>
+          <input type="number" placeholder="50000" id="cuota-${idx}" oninput="recalcAll()">
+        </div>
+        <div class="card-sep"></div>
+        
+        <div class="card-sep"></div>
+        <div class="result-row total">
+          <span class="lbl">Total</span>
+          <span class="val" id="final-${idx}">$ 0</span>
+        </div>
+      </div>
+    `;
+
+            document.getElementById('articles').appendChild(wrapper);
+            updateAddButton();
+            document.getElementById('nombre-' + idx).focus();
+        }
+
+        function removeArticle(idx) {
+            const el = document.getElementById('article-' + idx);
+            if (el) el.remove();
+            renumberArticles();
+            recalcAll();
+        }
+
+        function renumberArticles() {
+            const wrappers = document.querySelectorAll('#articles > div');
+            articleCount = wrappers.length;
+            wrappers.forEach((wrapper, i) => {
+                const num = i + 1;
+                wrapper.id = 'article-' + num;
+                wrapper.querySelector('.section-label span').textContent = 'Artículo ' + num;
+                wrapper.querySelector('.btn-delete').setAttribute('onclick', `removeArticle(${num})`);
+                wrapper.querySelectorAll('input').forEach(inp => {
+                    const oldInputId = inp.id;
+                    const field = oldInputId.replace(/-\d+$/, '');
+                    inp.id = field + '-' + num;
+                });
+                const recargoEl = wrapper.querySelector('[id^="recargo-"]');
+                const finalEl = wrapper.querySelector('[id^="final-"]');
+                if (recargoEl) recargoEl.id = 'recargo-' + num;
+                if (finalEl) finalEl.id = 'final-' + num;
+            });
+            updateAddButton();
+        }
+
+        function updateAddButton() {
+            const btn = document.getElementById('btnAdd');
+            btn.disabled = articleCount >= MAX;
+            btn.textContent = articleCount >= MAX ? 'Máximo 5 artículos' : 'Agregar artículo';
+        }
+
+        function changeCuotas(delta) {
+            cuotasMensuales = Math.max(1, Math.min(60, cuotasMensuales + delta));
+            document.getElementById('cuotasDisplay').textContent = cuotasMensuales;
+            recalcAll();
+        }
+
+        function recalcAll() {
+            let grandTotal = 0;
+            const wrappers = document.querySelectorAll('#articles > div');
+
+            wrappers.forEach((wrapper, i) => {
+                const num = i + 1;
+                const semanas = parseFloat(document.getElementById('semanas-' + num)?.value) || 0;
+                const cuota = parseFloat(document.getElementById('cuota-' + num)?.value) || 0;
+                const subtotal = semanas * cuota;
+                const recargo = subtotal * 0.072;
+                const total = subtotal + recargo;
+
+                const recargoEl = document.getElementById('recargo-' + num);
+                const finalEl = document.getElementById('final-' + num);
+                if (recargoEl) recargoEl.textContent = fmt(recargo);
+                if (finalEl) finalEl.textContent = fmt(total);
+
+                grandTotal += total;
+            });
+
+            document.getElementById('totalFinal').textContent = fmt(grandTotal);
+            const mensual = grandTotal / Math.max(cuotasMensuales, 1);
+            document.getElementById('cuotaMensual').textContent = fmt(mensual);
+        }
+
+        // === TAB 2: Costo y Contado ===
+        function addContadoArticle() {
+            const list = document.getElementById('ct-articles');
+            if (list.children.length >= MAX) return;
+
+            const wrapper = document.createElement('div');
+            wrapper.innerHTML = `
+      <div class="section-label">
+        <span></span>
+        <button class="btn-delete" onclick="removeContadoArticle(this)">Eliminar</button>
+      </div>
+      <div class="card">
+        <div class="card-row">
+          <label>Nombre</label>
+          <input type="text" placeholder="Ej: Heladera" class="ct-nombre">
+        </div>
+        <div class="card-sep"></div>
+        <div class="card-row">
+          <label>Semanas</label>
+          <input type="number" placeholder="22" class="ct-semanas" oninput="recalcContado()">
+        </div>
+        <div class="card-sep"></div>
+        <div class="card-row">
+          <label>Cuota sem.</label>
+          <input type="number" placeholder="83000" class="ct-cuota" oninput="recalcContado()">
+        </div>
+        <div class="card-sep"></div>
+        <div class="result-row">
+          <span class="lbl">Total financiado</span>
+          <span class="val ct-financiado">$ 0</span>
+        </div>
+        <div class="card-sep"></div>
+        <div class="result-row total">
+          <span class="lbl">Contado</span>
+          <span class="val ct-contado">$ 0</span>
+        </div>
+      </div>
+    `;
+
+            list.appendChild(wrapper);
+            updateContadoList();
+            wrapper.querySelector('.ct-nombre').focus();
+        }
+
+        function removeContadoArticle(btn) {
+            btn.closest('#ct-articles > div').remove();
+            updateContadoList();
+            recalcContado();
+        }
+
+        // Renumera los artículos y habilita o bloquea el botón de agregar
+        function updateContadoList() {
+            const wrappers = document.querySelectorAll('#ct-articles > div');
+            wrappers.forEach((wrapper, i) => {
+                wrapper.querySelector('.section-label span').textContent = 'Artículo ' + (i + 1);
+            });
+
+            const btn = document.getElementById('ct-btnAdd');
+            btn.disabled = wrappers.length >= MAX;
+            btn.textContent = wrappers.length >= MAX ? 'Máximo 5 artículos' : 'Agregar artículo';
+        }
+
+        function recalcContado() {
+            let totalFinanciado = 0;
+            let totalContado = 0;
+
+            document.querySelectorAll('#ct-articles > div').forEach(wrapper => {
+                const semanas = parseFloat(wrapper.querySelector('.ct-semanas').value) || 0;
+                const cuota = parseFloat(wrapper.querySelector('.ct-cuota').value) || 0;
+                const financiado = semanas * cuota;
+                const costo = financiado / 2.8;
+                const contado = costo * 1.6;
+
+                wrapper.querySelector('.ct-financiado').textContent = fmt(financiado);
+                wrapper.querySelector('.ct-contado').textContent = fmt(contado);
+
+                totalFinanciado += financiado;
+                totalContado += contado;
+            });
+
+            const rapicompra = totalContado * 1.08; // contado + 8%
+
+            document.getElementById('ct-total-financiado').textContent = fmt(totalFinanciado);
+            document.getElementById('ct-contado-big').textContent = fmt(totalContado);
+            document.getElementById('ct-rapicompra').textContent = fmt(rapicompra);
+        }
+
+        // === TAB 3: Tarjeta de Crédito ===
+        function recalcTarjeta() {
+            const comisionPct = parseFloat(document.getElementById('tc-comision').value) || 0;
+            const deseado = parseFloat(document.getElementById('tc-deseado').value) || 0;
+
+            let aCobrar = 0;
+            if (comisionPct > 0 && comisionPct < 100 && deseado > 0) {
+                aCobrar = deseado / (1 - comisionPct / 100);
+            }
+
+            document.getElementById('tc-cobrar').textContent = fmt(aCobrar);
+            document.getElementById('tc-cobrar-big').textContent = fmt(aCobrar);
+        }
+
+        // Arrancar con un artículo en cada solapa
+        addArticle();
+        addContadoArticle();
+    </script>
+</body>
+
+</html>
